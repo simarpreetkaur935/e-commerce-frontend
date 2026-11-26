@@ -14,7 +14,7 @@ import OrderSuccess from "../pages/OrderSuccess";
 
 import Profile from "../pages/Profile";
 import EditProfile from "../pages/EditProfile";
-import ChangePassword from "../pages/changePassword";
+import ChangePassword from "../pages/ChangePassword.tsx";
 
 import ShippingInformation from "../pages/support/ShippingInformation";
 import ReturnsRefunds from "../pages/support/ReturnsRefunds";
@@ -25,6 +25,10 @@ import OurStory from "../pages/company/OurStory";
 import Careers from "../pages/company/Careers";
 import ContactUs from "../pages/company/ContactUs";
 import PrivacyPolicy from "../pages/company/PrivacyPolicy";
+
+// Admin and Seller components
+import AdminLayout from "../components/business/Layout.tsx";
+import AdminDashboard from "../pages/admin/AdminDashboard";
 
 // Loaders
 import {
@@ -37,6 +41,7 @@ import {
   profileLoader,
   editProfileLoader,
   orderLoader,
+  adminDashboardLoader,
 } from "../utils/Loaders";
 
 // Actions
@@ -49,33 +54,29 @@ import {
 import authRoutes from "./auth";
 
 const routes = createBrowserRouter([
+  // =========================
+  // CUSTOMER ROUTES
+  // =========================
   {
     path: "/",
     Component: MainLayout,
     children: [
-      // HOME PAGE
       {
         index: true,
         Component: Home,
         loader: homeLoader,
       },
-
-      // ALL PRODUCTS PAGE
       {
         path: "products",
         Component: Product,
         loader: allProductsLoader,
       },
-
-      // SINGLE PRODUCT DETAILS
       {
         path: "products/:id",
         Component: ProductDetails,
         loader: productDetailsLoader,
         action: productReviewAction,
       },
-
-      // CATEGORIES
       {
         path: "categories",
         Component: Categories,
@@ -86,63 +87,45 @@ const routes = createBrowserRouter([
         Component: Product,
         loader: allProductsLoader,
       },
-
-      // WISHLIST
       {
         path: "wishlist",
         Component: Wishlist,
         loader: wishlistLoader,
       },
-
-      // CART
       {
         path: "cart",
         Component: Cart,
         loader: cartLoader,
       },
-
-      // CHECKOUT PAGE
       {
         path: "checkout",
         Component: Checkout,
         loader: cartLoader,
       },
-
-      // ORDER CONFIRMATION (Stripe return URL and COD success)
       {
         path: "order-success/:orderId",
         Component: OrderSuccess,
       },
-
-      // ORDER PAGE
       {
         path: "order",
         Component: Order,
         loader: orderLoader,
         action: createOrderAction,
       },
-
-      // PROFILE
       {
         path: "profile",
         Component: Profile,
         loader: profileLoader,
       },
-
-      // EDIT PROFILE
       {
         path: "profile/edit",
         Component: EditProfile,
         loader: editProfileLoader,
       },
-
-      // CHANGE PASSWORD
       {
         path: "change-password",
         Component: ChangePassword,
       },
-
-      // SUPPORT ROUTES
       {
         path: "shipping-information",
         Component: ShippingInformation,
@@ -155,8 +138,6 @@ const routes = createBrowserRouter([
         path: "track-order",
         Component: TrackOrder,
       },
-
-      // COMPANY ROUTES
       {
         path: "about-us",
         Component: AboutUs,
@@ -180,7 +161,26 @@ const routes = createBrowserRouter([
     ],
   },
 
+  // =========================
+  // ADMIN ROUTES
+  // =========================
+  {
+    path: "/:role",
+    element: <AdminLayout  />,
+    children: [
+      {
+        path: "dashboard",
+        element: <AdminDashboard  />,
+        loader: adminDashboardLoader,
+      },
+    ],
+  },
+
+
+
+  // =========================
   // AUTHENTICATION ROUTES
+  // =========================
   ...authRoutes,
 ]);
 

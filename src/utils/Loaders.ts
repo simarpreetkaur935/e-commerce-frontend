@@ -486,5 +486,24 @@ export const addressLoader = async () => {
     throw error;
   }
 };
+//admin dashboard loader 
+// =========================
+// ADMIN DASHBOARD LOADER
+// =========================
+
+export const adminDashboardLoader = async () => {
+  try {
+    const response = await api.get("/global-details/orders");
+
+    return response.data;
+  } catch (error: any) {
+    console.error("Admin dashboard error:", error);
+
+    throw new Error(
+      error.response?.data?.message ||
+      "Failed to fetch dashboard details"
+    );
+  }
+};
 
 

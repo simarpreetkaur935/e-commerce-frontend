@@ -13,9 +13,7 @@ export const registerAction = async ({ request }: ActionFunctionArgs) => {
     toast.success(response.data.message);
     return redirect("/login");
   } catch (error: any) {
-    toast.error(
-      error.response?.data?.message || "Something went wrong!"
-    );
+    toast.error(error.response?.data?.message || "Something went wrong!");
 
     return null;
   }
@@ -28,56 +26,60 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
   try {
     const response = await api.post("/auth/login", payload);
 
-    localStorage.setItem(
-      "accessToken",
-      response.data.accessToken
-    );
-
+    localStorage.setItem("accessToken", response.data.accessToken);
+    localStorage.setItem("user", JSON.stringify(response.data.user));
+    
     const roles =
       response.data.user?.rolesWithPermissions ||
       response.data.user?.roles ||
       [];
 
-    const isSeller = Array.isArray(roles)
-      ? roles.some((role: any) =>
-          typeof role === "string"
-            ? role === "seller"
-            : role.name === "seller"
-        )
-      : roles === "seller";
+    // const hasRole = (roleName: string) => {
+    //   return Array.isArray(roles)
+    //     ? roles.some((role: any) =>
+    //         typeof role === "string"
+    //           ? role === roleName
+    //           : role.name === roleName || role.slug === roleName,
+    //       )
+    //     : roles === roleName;
+    // };
 
     toast.success(response.data.message);
 
-    if (isSeller) {
-      return redirect("/seller");
+    if (roles === 'customer') {
+      return redirect("/")
     }
+    // Admin redirection
+    return redirect(`/${roles}/dashboard`);
+    // if (hasRole("admin")) {
+    //   return redirect("/admin/dashboard");
+    // }
 
-    return redirect("/");
+    // // Seller redirection
+    // if (hasRole("seller")) {
+    //   return redirect("/seller/dashboard");
+    // }
 
+    // // Customer redirection
+    // return redirect("/");
   } catch (error: any) {
-    toast.error(
-      error.response?.data?.message || "Something went wrong!"
-    );
+    toast.error(error.response?.data?.message || "Something went wrong!");
 
     return null;
   }
 };
+
 // =========================
 // FORGOT PASSWORD - SEND OTP
 // =========================
 
-export const forgotPasswordAction = async ({
-  request,
-}: ActionFunctionArgs) => {
+export const forgotPasswordAction = async ({ request }: ActionFunctionArgs) => {
   const data = await request.formData();
 
   const payload = Object.fromEntries(data);
 
   try {
-    const response = await api.post(
-      "/auth/forgot-password",
-      payload
-    );
+    const response = await api.post("/auth/forgot-password", payload);
 
     toast.success(response.data.message);
 
@@ -86,9 +88,7 @@ export const forgotPasswordAction = async ({
       action: "sendOtp",
     };
   } catch (error: any) {
-    const message =
-      error.response?.data?.message ||
-      "Something went wrong!";
+    const message = error.response?.data?.message || "Something went wrong!";
 
     toast.error(message);
 
@@ -100,23 +100,17 @@ export const forgotPasswordAction = async ({
   }
 };
 
-
 // =========================
 // VERIFY OTP
 // =========================
 
-export const verifyOtpAction = async ({
-  request,
-}: ActionFunctionArgs) => {
+export const verifyOtpAction = async ({ request }: ActionFunctionArgs) => {
   const data = await request.formData();
 
   const payload = Object.fromEntries(data);
 
   try {
-    const response = await api.post(
-      "/auth/verify-otp",
-      payload
-    );
+    const response = await api.post("/auth/verify-otp", payload);
 
     toast.success(response.data.message);
 
@@ -125,9 +119,7 @@ export const verifyOtpAction = async ({
       action: "verifyOtp",
     };
   } catch (error: any) {
-    const message =
-      error.response?.data?.message ||
-      "Something went wrong!";
+    const message = error.response?.data?.message || "Something went wrong!";
 
     toast.error(message);
 
@@ -139,9 +131,7 @@ export const verifyOtpAction = async ({
   }
 };
 // Forgot Password Page Action
-export const forgotPasswordPageAction = async (
-  args: ActionFunctionArgs
-) => {
+export const forgotPasswordPageAction = async (args: ActionFunctionArgs) => {
   const clonedRequest = args.request.clone();
 
   const data = await clonedRequest.formData();
@@ -155,7 +145,7 @@ export const forgotPasswordPageAction = async (
   if (action === "verifyOtp") {
     return verifyOtpAction(args);
   }
-  if(action === "resetPassword"){
+  if (action === "resetPassword") {
     return resetPasswordAction(args);
   }
 
@@ -166,18 +156,13 @@ export const forgotPasswordPageAction = async (
 // RESET PASSWORD ACTION
 // =========================
 
-export const resetPasswordAction = async ({
-  request,
-}: ActionFunctionArgs) => {
+export const resetPasswordAction = async ({ request }: ActionFunctionArgs) => {
   const data = await request.formData();
 
   const payload = Object.fromEntries(data);
 
   try {
-    const response = await api.post(
-      "/auth/reset-password",
-      payload
-    );
+    const response = await api.post("/auth/reset-password", payload);
 
     toast.success(response.data.message);
 
@@ -186,9 +171,7 @@ export const resetPasswordAction = async ({
       action: "resetPassword",
     };
   } catch (error: any) {
-    const message =
-      error.response?.data?.message ||
-      "Unable to reset password";
+    const message = error.response?.data?.message || "Unable to reset password";
 
     toast.error(message);
 
@@ -201,26 +184,20 @@ export const resetPasswordAction = async ({
 };
 
 // Change Password Action
-export const changePasswordAction = async ({
-  request,
-}: ActionFunctionArgs) => {
+export const changePasswordAction = async ({ request }: ActionFunctionArgs) => {
   const data = await request.formData();
 
   const payload = Object.fromEntries(data);
 
   try {
-    const response = await api.put(
-      "/users/change-password",
-      payload
-    );
+    const response = await api.put("/users/change-password", payload);
 
     toast.success(response.data.message);
 
     return response.data;
   } catch (error: any) {
     const message =
-      error.response?.data?.message ||
-      "Unable to change password";
+      error.response?.data?.message || "Unable to change password";
 
     toast.error(message);
 
@@ -232,11 +209,7 @@ export const changePasswordAction = async ({
 };
 //order action
 
-export const createOrderAction = async ({
-  request,
-}: {
-  request: Request;
-}) => {
+export const createOrderAction = async ({ request }: { request: Request }) => {
   try {
     const formData = await request.formData();
 
@@ -264,18 +237,13 @@ export const createOrderAction = async ({
 
     const orderId = response.data.order._id;
 
-    return redirect(
-      `/payment-method?orderId=${orderId}`
-    );
-
+    return redirect(`/payment-method?orderId=${orderId}`);
   } catch (error: any) {
     console.error("Create Order Error:", error);
 
     return {
       success: false,
-      message:
-        error.response?.data?.message ||
-        "Unable to create order",
+      message: error.response?.data?.message || "Unable to create order",
     };
   }
 };
@@ -289,11 +257,12 @@ export const productReviewAction = async ({ request }: ActionFunctionArgs) => {
 
   try {
     const reviewActions = {
-      createReview: () => api.post("/reviews", {
-        productId,
-        rating: Number(formData.get("rating")),
-        comment: String(formData.get("comment") ?? "").trim(),
-      }),
+      createReview: () =>
+        api.post("/reviews", {
+          productId,
+          rating: Number(formData.get("rating")),
+          comment: String(formData.get("comment") ?? "").trim(),
+        }),
       updateReview: () => {
         if (typeof reviewId !== "string") {
           throw new Error("Review ID is required");
@@ -335,14 +304,8 @@ export const productReviewAction = async ({ request }: ActionFunctionArgs) => {
 
 //address action
 
-
-
 // Address Action
-export const addressAction = async ({
-  request,
-}: {
-  request: Request;
-}) => {
+export const addressAction = async ({ request }: { request: Request }) => {
   try {
     const formData = await request.formData();
 
@@ -360,10 +323,7 @@ export const addressAction = async ({
         isDefault: formData.get("isDefault") === "true",
       };
 
-      const response = await api.post(
-        "/addresses/add",
-        address
-      );
+      const response = await api.post("/addresses/add", address);
 
       return {
         success: response.data.success,
@@ -389,10 +349,7 @@ export const addressAction = async ({
         isDefault: formData.get("isDefault") === "true",
       };
 
-      const response = await api.put(
-        `/addresses/${addressId}`,
-        address
-      );
+      const response = await api.put(`/addresses/${addressId}`, address);
 
       return {
         success: response.data.success,
@@ -409,9 +366,7 @@ export const addressAction = async ({
         };
       }
 
-      const response = await api.delete(
-        `/addresses/${addressId}`
-      );
+      const response = await api.delete(`/addresses/${addressId}`);
 
       return {
         success: response.data.success,
@@ -428,9 +383,7 @@ export const addressAction = async ({
         };
       }
 
-      const response = await api.patch(
-        `/addresses/${addressId}/default`
-      );
+      const response = await api.patch(`/addresses/${addressId}/default`);
 
       return {
         success: response.data.success,
@@ -442,16 +395,13 @@ export const addressAction = async ({
       success: false,
       message: "Invalid address action",
     };
-
   } catch (error: any) {
     console.error("Address Action Error:", error);
 
     return {
       success: false,
       message:
-        error.response?.data?.message ||
-        "Unable to process address request",
+        error.response?.data?.message || "Unable to process address request",
     };
   }
 };
-
