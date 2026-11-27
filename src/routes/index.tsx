@@ -1,4 +1,3 @@
-
 import { createBrowserRouter } from "react-router-dom";
 import MainLayout from "../components/layout/MainLayout.tsx";
 
@@ -28,7 +27,7 @@ import PrivacyPolicy from "../pages/company/PrivacyPolicy";
 
 // Admin and Seller components
 import AdminLayout from "../components/business/Layout.tsx";
-import AdminDashboard from "../pages/admin/AdminDashboard";
+import AdminDashboard from "../pages/business/Dashboard.tsx";
 
 // Loaders
 import {
@@ -45,10 +44,7 @@ import {
 } from "../utils/Loaders";
 
 // Actions
-import {
-  createOrderAction,
-  productReviewAction,
-} from "../utils/Actions";
+import { createOrderAction, productReviewAction } from "../utils/Actions";
 
 // Authentication routes
 import authRoutes from "./auth";
@@ -166,17 +162,15 @@ const routes = createBrowserRouter([
   // =========================
   {
     path: "/:role",
-    element: <AdminLayout  />,
+    element: <AdminLayout />,
     children: [
       {
         path: "dashboard",
-        element: <AdminDashboard  />,
+        element: <AdminDashboard />,
         loader: adminDashboardLoader,
       },
     ],
   },
-
-
 
   // =========================
   // AUTHENTICATION ROUTES
