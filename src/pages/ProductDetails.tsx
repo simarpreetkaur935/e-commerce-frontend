@@ -145,6 +145,9 @@ const ProductContent = ({
   const [wishlistLoading, setWishlistLoading] =
     useState(false);
 
+  const [buyNowLoading, setBuyNowLoading] =
+    useState(false);
+
   // =================================================
   // CHECK WISHLIST
   // =================================================
@@ -357,6 +360,41 @@ const ProductContent = ({
         error.response?.data?.message ||
           "Unable to add product to cart"
       );
+    }
+  };
+
+  const buyNow = async () => {
+    if (!localStorage.getItem("accessToken")) {
+      toast.info("You need to login before placing an order.");
+      navigate("/login");
+      return;
+    }
+
+    setBuyNowLoading(true);
+    try {
+      const cartResponse = await api.get("/cart");
+      const existingItem = cartResponse.data.cart?.find((item: any) => {
+        const itemProductId = typeof item.product === "string"
+          ? item.product
+          : item.product?._id;
+        return itemProductId === product._id;
+      });
+
+      if (existingItem) {
+        await api.patch(`/cart/${product._id}`, { quantity });
+      } else {
+        await api.post(`/cart/${product._id}`, { quantity });
+      }
+
+      navigate("/checkout");
+    } catch (error: any) {
+      console.error(
+        "Buy Now Error:",
+        error.response?.data?.message || error.message
+      );
+      toast.error(error.response?.data?.message || "Unable to start checkout.");
+    } finally {
+      setBuyNowLoading(false);
     }
   };
 
@@ -705,10 +743,11 @@ const ProductContent = ({
 
             <button
               type="button"
-              disabled={product.stock === 0}
+              onClick={buyNow}
+              disabled={product.stock === 0 || buyNowLoading}
               className="flex-1 bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 text-white py-3 rounded-md font-semibold transition"
             >
-              Buy Now
+              {buyNowLoading ? "Preparing Checkout..." : "Buy Now"}
             </button>
 
           </div>

@@ -212,7 +212,7 @@ const Checkout = () => {
       // CASH ON DELIVERY
 
       if (paymentMethod === "cod") {
-        await api.post("/payments/create", {
+        await api.post("/payments", {
           orderId: currentOrderId,
           paymentMethod: "cod",
         });

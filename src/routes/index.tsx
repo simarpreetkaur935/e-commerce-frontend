@@ -10,6 +10,8 @@ import Cart from "../pages/Cart";
 import Order from "../pages/Order";
 import Checkout from "../pages/Checkout";
 import OrderSuccess from "../pages/OrderSuccess";
+import Orders from "../pages/Orders";
+import OrderTracking from "../pages/OrderTracking";
 
 import Profile from "../pages/Profile";
 import EditProfile from "../pages/EditProfile";
@@ -40,6 +42,8 @@ import {
   profileLoader,
   editProfileLoader,
   orderLoader,
+  ordersListLoader,
+  orderTrackingLoader,
   adminDashboardLoader,
 } from "../utils/Loaders";
 
@@ -107,6 +111,16 @@ const routes = createBrowserRouter([
         Component: Order,
         loader: orderLoader,
         action: createOrderAction,
+      },
+      {
+        path: "orders",
+        Component: Orders,
+        loader: ordersListLoader,
+      },
+      {
+        path: "orders/:orderId",
+        Component: OrderTracking,
+        loader: orderTrackingLoader,
       },
       {
         path: "profile",

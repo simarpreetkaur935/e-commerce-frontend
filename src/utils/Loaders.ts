@@ -467,6 +467,60 @@ export const orderLoader = async () => {
     throw error;
   }
 };
+
+// Customer orders loader
+export const ordersListLoader = async () => {
+  try {
+    const response = await api.get("/orders");
+
+    if (!response.data.success) {
+      throw new Error(response.data.message || "Unable to fetch orders");
+    }
+
+    return {
+      orders: response.data.orders ?? response.data.data ?? [],
+    };
+  } catch (error: any) {
+    console.error(
+      "Orders List Loader Error:",
+      error.response?.data?.message || error.message
+    );
+
+    return {
+      orders: [],
+      error: error.response?.data?.message || "Unable to fetch orders",
+    };
+  }
+};
+
+export const orderTrackingLoader = async ({
+  params,
+}: {
+  params: { orderId?: string };
+}) => {
+  if (!params.orderId) {
+    throw new Error("Order ID is missing");
+  }
+
+  try {
+    const response = await api.get(`/orders/${params.orderId}`);
+    if (!response.data.success) {
+      throw new Error(response.data.message || "Unable to fetch order details");
+    }
+    return {
+      order: response.data.order,
+      sellerOrders: response.data.sellerOrders ?? [],
+    };
+  } catch (error: any) {
+    console.error(
+      "Order Tracking Loader Error:",
+      error.response?.data?.message || error.message
+    );
+    throw new Error(
+      error.response?.data?.message || "Unable to fetch order details"
+    );
+  }
+};
 //address lader
 
 // Address Loader

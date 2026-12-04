@@ -34,34 +34,24 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
       response.data.user?.roles ||
       [];
 
-    // const hasRole = (roleName: string) => {
-    //   return Array.isArray(roles)
-    //     ? roles.some((role: any) =>
-    //         typeof role === "string"
-    //           ? role === roleName
-    //           : role.name === roleName || role.slug === roleName,
-    //       )
-    //     : roles === roleName;
-    // };
+    const roleNames = (Array.isArray(roles) ? roles : [roles]).map(
+      (role: any) =>
+        typeof role === "string" ? role.toLowerCase() :
+          (role?.name || role?.slug || "").toLowerCase(),
+    );
 
     toast.success(response.data.message);
 
-    if (roles === 'customer') {
-      return redirect("/")
+    if (roleNames.includes("customer")) {
+      return redirect("/");
     }
-    // Admin redirection
-    return redirect(`/${roles}/dashboard`);
-    // if (hasRole("admin")) {
-    //   return redirect("/admin/dashboard");
-    // }
-
-    // // Seller redirection
-    // if (hasRole("seller")) {
-    //   return redirect("/seller/dashboard");
-    // }
-
-    // // Customer redirection
-    // return redirect("/");
+    if (roleNames.includes("admin")) {
+      return redirect("/admin-login-choice");
+    }
+    if (roleNames.includes("seller")) {
+      return redirect("/seller/dashboard");
+    }
+    return redirect("/");
   } catch (error: any) {
     toast.error(error.response?.data?.message || "Something went wrong!");
 
