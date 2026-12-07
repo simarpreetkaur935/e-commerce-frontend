@@ -28,8 +28,8 @@ import ContactUs from "../pages/company/ContactUs";
 import PrivacyPolicy from "../pages/company/PrivacyPolicy";
 
 // Admin and Seller components
-import AdminLayout from "../components/business/Layout.tsx";
-import AdminDashboard from "../pages/business/Dashboard.tsx";
+import Layout from "../components/business/Layout.tsx";
+import Dashboard from "../pages/business/Dashboard.tsx";
 
 // Loaders
 import {
@@ -44,7 +44,7 @@ import {
   orderLoader,
   ordersListLoader,
   orderTrackingLoader,
-  adminDashboardLoader,
+  dashboardLoader,
 } from "../utils/Loaders";
 
 // Actions
@@ -174,14 +174,15 @@ const routes = createBrowserRouter([
   // =========================
   // ADMIN ROUTES
   // =========================
+
   {
     path: "/:role",
-    element: <AdminLayout />,
+    element: <Layout />,
     children: [
       {
         path: "dashboard",
-        element: <AdminDashboard />,
-        loader: adminDashboardLoader,
+        element: <Dashboard />,
+        loader: dashboardLoader,
       },
     ],
   },

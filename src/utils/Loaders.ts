@@ -4,7 +4,6 @@ import type {
   ReviewData,
 } from "../components/layout/Review";
 
-
 export const products = async (
   search?: string,
   cursor?: {
@@ -14,7 +13,7 @@ export const products = async (
   },
   type?: string,
   category?: string,
-  sort?: string
+  sort?: string,
 ) => {
   try {
     const response = await api.get("/products", {
@@ -51,16 +50,14 @@ export const products = async (
   } catch (error: any) {
     console.error(
       "Get Products Error:",
-      error.response?.data?.message || error.message
+      error.response?.data?.message || error.message,
     );
 
     return {
       success: false,
       products: [],
       pagination: null,
-      message:
-        error.response?.data?.message ||
-        "Unable to fetch products",
+      message: error.response?.data?.message || "Unable to fetch products",
     };
   }
 };
@@ -79,19 +76,11 @@ export const allProductsLoader = async ({
 
   // Read category ID from route first, then query string
   const category =
-    params.categoryId ||
-    url.searchParams.get("category") ||
-    undefined;
+    params.categoryId || url.searchParams.get("category") || undefined;
 
   const sort = url.searchParams.get("sort") || undefined;
 
-  const productsData = await products(
-    search,
-    undefined,
-    type,
-    category,
-    sort
-  );
+  const productsData = await products(search, undefined, type, category, sort);
 
   return {
     products: productsData,
@@ -102,13 +91,7 @@ export const allProductsLoader = async ({
   };
 };
 
-
-
-export const homeLoader = async ({
-  request,
-}: {
-  request: Request;
-}) => {
+export const homeLoader = async ({ request }: { request: Request }) => {
   const url = new URL(request.url);
   const search = url.searchParams.get("search")?.trim() || "";
 
@@ -133,8 +116,7 @@ export const homeLoader = async ({
 
   const discountedProducts = productsData.products.filter(
     (product: any) =>
-      product.discountPrice != null &&
-      product.discountPrice < product.price
+      product.discountPrice != null && product.discountPrice < product.price,
   );
 
   return {
@@ -164,19 +146,15 @@ const categories = async () => {
   } catch (error: any) {
     console.error(
       "Get Categories Error:",
-      error.response?.data?.message || error.message
+      error.response?.data?.message || error.message,
     );
 
     return {
       status: false,
-      message:
-        error.response?.data?.message || "Unable to fetch categories",
+      message: error.response?.data?.message || "Unable to fetch categories",
     };
   }
 };
-
-
-
 
 // product detail loader
 export const productDetailsLoader = async ({
@@ -192,14 +170,11 @@ export const productDetailsLoader = async ({
 
   try {
     // Get the selected product
-    const productResponse = await api.get(
-      `/products/${productId}`
-    );
+    const productResponse = await api.get(`/products/${productId}`);
 
     if (!productResponse.data.success) {
       throw new Error(
-        productResponse.data.message ||
-          "Unable to fetch product"
+        productResponse.data.message || "Unable to fetch product",
       );
     }
 
@@ -208,26 +183,27 @@ export const productDetailsLoader = async ({
     // Get related products and reviews from backend
     const [relatedProductsResponse, reviewsResult] = await Promise.all([
       api.get(`/products/${productId}/related`),
-      api.get<ProductReviewsResponse>(`/reviews/product/${productId}`).catch((error: any) => {
-        console.error(
-          "Get Product Reviews Error:",
-          error.response?.data?.message || error.message
-        );
-        return {
-          data: {
-            success: false,
-            count: 0,
-            reviews: [],
-            averageRating: 0,
-          } satisfies ProductReviewsResponse,
-        };
-      }),
+      api
+        .get<ProductReviewsResponse>(`/reviews/product/${productId}`)
+        .catch((error: any) => {
+          console.error(
+            "Get Product Reviews Error:",
+            error.response?.data?.message || error.message,
+          );
+          return {
+            data: {
+              success: false,
+              count: 0,
+              reviews: [],
+              averageRating: 0,
+            } satisfies ProductReviewsResponse,
+          };
+        }),
     ]);
 
-    const relatedProducts =
-      relatedProductsResponse.data.success
-        ? relatedProductsResponse.data.products
-        : [];
+    const relatedProducts = relatedProductsResponse.data.success
+      ? relatedProductsResponse.data.products
+      : [];
 
     let myReview: ReviewData | null = null;
     if (localStorage.getItem("accessToken")) {
@@ -237,14 +213,19 @@ export const productDetailsLoader = async ({
           count: number;
           reviews: Review[];
         }>("/reviews/my");
-        myReview = myReviewsResponse.data.reviews.find((review) => {
-          const reviewProduct = review.product;
-          return (typeof reviewProduct === "string" ? reviewProduct : reviewProduct._id) === productId;
-        }) ?? null;
+        myReview =
+          myReviewsResponse.data.reviews.find((review) => {
+            const reviewProduct = review.product;
+            return (
+              (typeof reviewProduct === "string"
+                ? reviewProduct
+                : reviewProduct._id) === productId
+            );
+          }) ?? null;
       } catch (error: any) {
         console.error(
           "Get My Reviews Error:",
-          error.response?.data?.message || error.message
+          error.response?.data?.message || error.message,
         );
       }
     }
@@ -259,13 +240,11 @@ export const productDetailsLoader = async ({
   } catch (error: any) {
     console.error(
       "Product Details Error:",
-      error.response?.data?.message ||
-        error.message
+      error.response?.data?.message || error.message,
     );
 
     throw new Error(
-      error.response?.data?.message ||
-        "Unable to fetch product details"
+      error.response?.data?.message || "Unable to fetch product details",
     );
   }
 };
@@ -278,29 +257,26 @@ export const categoriesLoader = async () => {
       return response.data.categories;
     }
 
-    throw new Error(
-      response.data.message || "Unable to fetch categories"
-    );
+    throw new Error(response.data.message || "Unable to fetch categories");
   } catch (error: any) {
     console.error(
       "Get Categories Error:",
-      error.response?.data?.message || error.message
+      error.response?.data?.message || error.message,
     );
 
     throw new Error(
-      error.response?.data?.message ||
-        "Unable to fetch categories"
+      error.response?.data?.message || "Unable to fetch categories",
     );
   }
 };
-//wishlist loader 
+//wishlist loader
 export const wishlistLoader = () => {
   const token = localStorage.getItem("accessToken");
 
   // Guest user
   if (!token) {
     const guestWishlist: string[] = JSON.parse(
-      sessionStorage.getItem("guestWishlist") || "[]"
+      sessionStorage.getItem("guestWishlist") || "[]",
     );
 
     const wishlist = Promise.all(
@@ -319,18 +295,13 @@ export const wishlistLoader = () => {
           .catch((error: any) => {
             console.error(
               "Get Guest Wishlist Product Error:",
-              error.response?.data?.message ||
-                error.message
+              error.response?.data?.message || error.message,
             );
 
             return null;
-          })
-      )
-    ).then((products) =>
-      products.filter(
-        (item) => item !== null
-      )
-    );
+          }),
+      ),
+    ).then((products) => products.filter((item) => item !== null));
 
     return {
       wishlist,
@@ -350,8 +321,7 @@ export const wishlistLoader = () => {
     .catch((error: any) => {
       console.error(
         "Get Wishlist Error:",
-        error.response?.data?.message ||
-          error.message
+        error.response?.data?.message || error.message,
       );
 
       return [];
@@ -383,7 +353,7 @@ export const cartLoader = async () => {
   } catch (error: any) {
     console.error(
       "Get Cart Error:",
-      error.response?.data?.message || error.message
+      error.response?.data?.message || error.message,
     );
 
     return {
@@ -408,8 +378,7 @@ export const profileLoader = () => {
     .catch((error: any) => {
       console.error(
         "Get Profile Error:",
-        error.response?.data?.message ||
-          error.message
+        error.response?.data?.message || error.message,
       );
 
       return null;
@@ -433,8 +402,7 @@ export const editProfileLoader = () => {
     .catch((error: any) => {
       console.error(
         "Get Edit Profile Error:",
-        error.response?.data?.message ||
-          error.message
+        error.response?.data?.message || error.message,
       );
 
       return null;
@@ -461,7 +429,6 @@ export const orderLoader = async () => {
       cart: cartResponse.data.cart,
       addresses: addressResponse.data.data,
     };
-
   } catch (error) {
     console.error("Order Loader Error:", error);
     throw error;
@@ -483,7 +450,7 @@ export const ordersListLoader = async () => {
   } catch (error: any) {
     console.error(
       "Orders List Loader Error:",
-      error.response?.data?.message || error.message
+      error.response?.data?.message || error.message,
     );
 
     return {
@@ -514,10 +481,10 @@ export const orderTrackingLoader = async ({
   } catch (error: any) {
     console.error(
       "Order Tracking Loader Error:",
-      error.response?.data?.message || error.message
+      error.response?.data?.message || error.message,
     );
     throw new Error(
-      error.response?.data?.message || "Unable to fetch order details"
+      error.response?.data?.message || "Unable to fetch order details",
     );
   }
 };
@@ -540,7 +507,7 @@ export const addressLoader = async () => {
     throw error;
   }
 };
-//admin dashboard loader 
+//admin dashboard loader
 // =========================
 // ADMIN DASHBOARD LOADER
 // =========================
@@ -554,10 +521,55 @@ export const adminDashboardLoader = async () => {
     console.error("Admin dashboard error:", error);
 
     throw new Error(
-      error.response?.data?.message ||
-      "Failed to fetch dashboard details"
+      error.response?.data?.message || "Failed to fetch dashboard details",
     );
   }
 };
 
+export const sellerDashboardLoader = async () => {
+  try {
+    const [ordersResponse, salesResponse] = await Promise.all([
+      api.get("/global-details/orders"),
+      api.get("/global-details/total-sales"),
+    ]);
 
+    return {
+      ...ordersResponse.data,
+      totalSales: salesResponse.data.totalSales ?? 0,
+    };
+  } catch (error: any) {
+    console.error("Seller dashboard error:", error);
+
+    throw new Error(
+      error.response?.data?.message ||
+        "Failed to fetch seller dashboard details",
+    );
+  }
+};
+// =========================
+// DASHBOARD LOADER
+// =========================
+
+export const dashboardLoader = async () => {
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+  const role = user.roles;
+
+  const loaders: Record<string, () => Promise<any>> = {
+    admin: adminDashboardLoader,
+    seller: sellerDashboardLoader,
+  };
+
+  const selectedLoader = loaders[role];
+
+  if (!selectedLoader) {
+    throw new Error("Unauthorized dashboard access");
+  }
+
+  const data = await selectedLoader();
+
+  return {
+    ...data,
+    role,
+  };
+};
