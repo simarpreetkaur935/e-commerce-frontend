@@ -3,6 +3,7 @@ import type {
   ProductReviewsResponse,
   ReviewData,
 } from "../components/layout/Review";
+import { redirect } from "react-router-dom";
 
 export const products = async (
   search?: string,
@@ -331,7 +332,6 @@ export const wishlistLoader = () => {
     wishlist,
   };
 };
-import { redirect } from "react-router-dom";
 
 // GET CART LOADER
 export const cartLoader = async () => {
@@ -550,21 +550,58 @@ export const sellerDashboardLoader = async () => {
 // DASHBOARD LOADER
 // =========================
 
+// =========================
+// DASHBOARD LOADER
+// =========================
+
 export const dashboardLoader = async () => {
-  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  // 1. Check authentication
+  const token = localStorage.getItem("accessToken");
+  const storedUser = localStorage.getItem("user");
 
-  const role = user.roles;
+  if (!token || !storedUser) {
+    throw redirect("/login");
+  }
 
+  // 2. Parse user data
+  let user;
+
+  try {
+    user = JSON.parse(storedUser);
+  } catch {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("user");
+
+    throw redirect("/login");
+  }
+
+  // 3. Get user roles
+  const assignedRoles =
+    user.rolesWithPermissions || user.roles || user.role || [];
+
+  const roleNames = (
+    Array.isArray(assignedRoles) ? assignedRoles : [assignedRoles]
+  ).map((role: any) =>
+    (typeof role === "string"
+      ? role
+      : role?.name || role?.slug || ""
+    ).toLowerCase(),
+  );
+
+  // 4. Select dashboard based on role
   const loaders: Record<string, () => Promise<any>> = {
     admin: adminDashboardLoader,
     seller: sellerDashboardLoader,
   };
 
-  const selectedLoader = loaders[role];
+  const role = roleNames.find((name) => loaders[name]);
 
-  if (!selectedLoader) {
-    throw new Error("Unauthorized dashboard access");
+  if (!role) {
+    throw redirect("/unauthorized");
   }
+
+  // 5. Fetch dashboard data
+  const selectedLoader = loaders[role];
 
   const data = await selectedLoader();
 

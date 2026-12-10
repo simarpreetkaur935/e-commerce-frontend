@@ -1,7 +1,7 @@
-import type { ActionFunctionArgs } from "react-router-dom";
+import { redirect, replace, type ActionFunctionArgs } from "react-router-dom";
+
 import api from "../api/axios";
 import { toast } from "react-toastify";
-import { redirect } from "react-router-dom";
 
 export const registerAction = async ({ request }: ActionFunctionArgs) => {
   const data = await request.formData();
@@ -23,42 +23,45 @@ export const loginAction = async ({ request }: ActionFunctionArgs) => {
   const data = await request.formData();
   const payload = Object.fromEntries(data);
 
+  let redirectRoute = "/";
+
   try {
     const response = await api.post("/auth/login", payload);
 
     localStorage.setItem("accessToken", response.data.accessToken);
+
     localStorage.setItem("user", JSON.stringify(response.data.user));
-    
+
     const roles =
       response.data.user?.rolesWithPermissions ||
       response.data.user?.roles ||
+      response.data.user?.role ||
       [];
 
     const roleNames = (Array.isArray(roles) ? roles : [roles]).map(
       (role: any) =>
-        typeof role === "string" ? role.toLowerCase() :
-          (role?.name || role?.slug || "").toLowerCase(),
+        typeof role === "string"
+          ? role.toLowerCase()
+          : (role?.name || role?.slug || "").toLowerCase(),
     );
 
     toast.success(response.data.message);
 
     if (roleNames.includes("customer")) {
-      return redirect("/");
+      redirectRoute = "/";
+    } else if (roleNames.includes("admin")) {
+      redirectRoute = "/admin-login-choice";
+    } else if (roleNames.includes("seller")) {
+      redirectRoute = "/seller/dashboard";
     }
-    if (roleNames.includes("admin")) {
-      return redirect("/admin-login-choice");
-    }
-    if (roleNames.includes("seller")) {
-      return redirect("/seller/dashboard");
-    }
-    return redirect("/");
+
+    return replace(redirectRoute);
   } catch (error: any) {
     toast.error(error.response?.data?.message || "Something went wrong!");
 
     return null;
   }
 };
-
 // =========================
 // FORGOT PASSWORD - SEND OTP
 // =========================

@@ -1,8 +1,5 @@
-
 import { useEffect, useState } from "react";
 import { Link, useLoaderData } from "react-router-dom";
-import type { Profile as ProfileType } from "../interfaces/profile.type";
-
 
 interface Profile {
   _id: string;
@@ -78,7 +75,6 @@ const Profile = () => {
   return (
     <div className="min-h-screen bg-gray-100 px-4 py-8 sm:px-6">
       <div className="mx-auto max-w-7xl">
-
         {/* PROFILE HEADER */}
 
         <div className="mb-6 rounded-xl border border-gray-200 bg-white p-6">
@@ -98,12 +94,8 @@ const Profile = () => {
             </div>
 
             <div>
-              <h1 className="text-3xl font-bold">
-                {profile.name}
-              </h1>
-              <p className="mt-1 text-gray-500">
-                {profile.email}
-              </p>
+              <h1 className="text-3xl font-bold">{profile.name}</h1>
+              <p className="mt-1 text-gray-500">{profile.email}</p>
             </div>
           </div>
         </div>
@@ -113,9 +105,7 @@ const Profile = () => {
         <div className="rounded-xl border border-gray-200 bg-white p-6">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold">
-                Personal Information
-              </h2>
+              <h2 className="text-xl font-semibold">Personal Information</h2>
               <p className="mt-1 text-sm text-gray-500">
                 View your personal details.
               </p>
@@ -130,7 +120,6 @@ const Profile = () => {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-
             <div>
               <p className="text-sm text-gray-500">Full Name</p>
               <p className="mt-1 font-medium">{profile.name}</p>
@@ -159,10 +148,8 @@ const Profile = () => {
               <p className="text-sm text-gray-500">Current Location</p>
               <p className="mt-1 font-medium">📍 {location}</p>
             </div>
-
           </div>
         </div>
-
       </div>
     </div>
   );
